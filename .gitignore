@@ -1,0 +1,9 @@
+node_modules/
+dist/
+tmp/
+playwright-report/
+test-results/
+.env*
+data/participations.json
+data/*.tmp
+Loan_Participation_Assignment_Clean.pdf
