@@ -1,5 +1,6 @@
 import { themeQuartz, type ColDef } from 'ag-grid-community';
 import type { CalculatedRow } from '../shared/participation.ts';
+import { EditableHeader } from './EditableHeader.tsx';
 import { money } from './format.ts';
 
 export const theme = themeQuartz.withParams({
@@ -42,6 +43,18 @@ const monetary: ColDef<CalculatedRow> = {
     value == null ? (node?.rowPinned ? '' : '—') : money(value),
 };
 
+const editable: ColDef<CalculatedRow> = {
+  editable: ({ node, data, context, colDef }) =>
+    !node.rowPinned &&
+    !!data &&
+    !context.pending.current.has(data.id) &&
+    !context.loading &&
+    (colDef.field !== 'allocationPercentage' || !!data.ultimateLender),
+  cellEditor: 'agTextCellEditor',
+  headerComponentParams: { innerHeaderComponent: EditableHeader },
+  cellClassRules: { 'can-edit': ({ node, column }) => column.isCellEditable(node) },
+};
+
 export const columns: ColDef<CalculatedRow>[] = [
   {
     field: 'id',
@@ -62,6 +75,7 @@ export const columns: ColDef<CalculatedRow>[] = [
   { field: 'facilityLimit', headerName: 'Facility limit', ...monetary, minWidth: 130, flex: 1.17 },
   {
     field: 'participationAmount',
+    ...editable,
     headerName: 'Participation amount',
     ...monetary,
     minWidth: 146,
@@ -77,6 +91,8 @@ export const columns: ColDef<CalculatedRow>[] = [
   },
   {
     field: 'ultimateLender',
+    ...editable,
+    tooltipField: 'ultimateLender',
     headerName: 'Ultimate lender',
     minWidth: 136,
     flex: 1.2,
@@ -84,9 +100,11 @@ export const columns: ColDef<CalculatedRow>[] = [
   },
   {
     field: 'allocationPercentage',
-    headerName: 'Allocation %',
+    ...editable,
+    headerName: 'Alloc. %',
+    headerTooltip: 'Allocation percentage',
     type: 'numericColumn',
-    minWidth: 115,
+    minWidth: 119,
     flex: 1.02,
     filter: 'agNumberColumnFilter',
     valueFormatter: ({ value, node }) =>
@@ -96,7 +114,7 @@ export const columns: ColDef<CalculatedRow>[] = [
     field: 'ultimateLenderAmount',
     headerName: 'Ultimate lender amount',
     ...monetary,
-    minWidth: 154,
+    minWidth: 165,
     flex: 1.35,
   },
 ];

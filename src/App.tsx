@@ -1,42 +1,23 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { AllCommunityModule, type ModelUpdatedEvent } from 'ag-grid-community';
 import { AgGridReact } from 'ag-grid-react';
-import { ChevronDown, ListFilter, RefreshCw, Search, X } from 'lucide-react';
+import { CheckCheck, Pencil, ChevronDown, ListFilter, RefreshCw, Search, X } from 'lucide-react';
 import { type CalculatedRow, totals } from '../shared/participation.ts';
 import { columns, defaults, theme } from './grid.ts';
+import { useParticipations } from './useParticipations.ts';
+import type { EditableField } from '../shared/edit.ts';
 import { Summary } from './Summary.tsx';
 
 const modules = [AllCommunityModule];
 
 export function App() {
-  const [rows, setRows] = useState<CalculatedRow[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState('');
+  const { rows, loading, load, saving, save, error, clearError, pending } = useParticipations();
+  const context = useMemo(() => ({ pending, loading }), [loading, pending]);
   const [search, setSearch] = useState('');
   const [lender, setLender] = useState('');
   const [visible, setVisible] = useState<CalculatedRow[]>([]);
   const [filtered, setFiltered] = useState(false);
   const grid = useRef<AgGridReact<CalculatedRow>>(null);
-
-  async function load(signal?: AbortSignal) {
-    setLoading(true);
-    setError('');
-    try {
-      const response = await fetch('/api/participations', { signal });
-      if (!response.ok) throw new Error();
-      setRows(await response.json());
-    } catch {
-      if (!signal?.aborted) setError('Could not load participations. Refresh to try again.');
-    } finally {
-      if (!signal?.aborted) setLoading(false);
-    }
-  }
-
-  useEffect(() => {
-    const controller = new AbortController();
-    void load(controller.signal);
-    return () => controller.abort();
-  }, []);
 
   const values = useMemo(() => totals(visible), [visible]);
   const pinned = useMemo(() => [{ id: 'Filtered total', ...values }], [values]);
@@ -71,6 +52,14 @@ export function App() {
       <header>
         <div className="container topbar">
           <div className="section-name">Loan operations</div>
+          <div className="status" role="status">
+            {!error && (
+              <>
+                <CheckCheck size={17} />
+                {loading ? 'Loading…' : saving ? 'Saving…' : 'All changes saved'}
+              </>
+            )}
+          </div>
         </div>
       </header>
       <main className="container">
@@ -80,14 +69,21 @@ export function App() {
             <p>Review balances and reconcile ultimate lender allocations.</p>
           </div>
           <div className="actions">
-            <button onClick={() => load()} disabled={loading}>
+            <button onClick={() => load()} disabled={loading || saving}>
               <RefreshCw size={16} />
               Refresh
             </button>
           </div>
         </section>
         <Summary values={values} />
-        {error && <div role="alert">{error}</div>}
+        {error && (
+          <div role="alert">
+            {error}
+            <button onClick={clearError} aria-label="Dismiss error">
+              <X size={16} />
+            </button>
+          </div>
+        )}
         <section className="records" aria-label="Participation records">
           <div className="toolbar">
             <h2>
@@ -136,6 +132,13 @@ export function App() {
             theme={theme}
             rowData={rows}
             loading={loading}
+            context={context}
+            readOnlyEdit
+            stopEditingWhenCellsLoseFocus
+            onCellEditRequest={({ data, colDef, newValue }) =>
+              save(data, colDef.field as EditableField, newValue)
+            }
+            tooltipShowDelay={400}
             getRowId={({ data }) => data.id}
             columnDefs={columns}
             defaultColDef={defaults}
@@ -147,6 +150,10 @@ export function App() {
             pinnedBottomRowData={pinned}
             animateRows={false}
           />
+          <footer>
+            <Pencil size={14} />
+            Double-click a marked column to edit. Press Enter to save or Esc to cancel.
+          </footer>
         </section>
       </main>
     </>
