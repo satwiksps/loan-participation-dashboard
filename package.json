@@ -11,7 +11,8 @@
     "dev": "node server/index.ts --dev",
     "build": "npm run typecheck && vite build",
     "start": "node server/index.ts",
-    "test:e2e": "playwright test tests/browser --workers=2"
+    "test:e2e": "playwright test tests/browser --workers=2",
+    "format:check": "prettier --check src server shared tests data/seed.json *.ts tsconfig.json .github/workflows"
   },
   "dependencies": {
     "@fontsource-variable/inter": "^6.0.1",
