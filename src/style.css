@@ -259,11 +259,11 @@ h2 span {
 .ag-root-wrapper {
   font-variant-numeric: tabular-nums;
 }
-.ag-header-cell:first-child,
+.ag-header-cell[col-id='id'],
 .ag-cell.identifier {
   padding-left: 23px;
 }
-.ag-header-cell:last-child,
+.ag-header-cell[col-id='ultimateLenderAmount'],
 .ag-cell[col-id='ultimateLenderAmount'] {
   padding-right: 23px;
 }
@@ -443,4 +443,104 @@ button.primary {
 }
 button.primary:hover:not(:disabled) {
   background: #035449;
+}
+.records-title,
+.jump {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.jump {
+  position: relative;
+  gap: 5px;
+  color: var(--teal);
+  font-size: 13px;
+  font-weight: 550;
+  min-height: 32px;
+}
+.jump select {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  width: 100%;
+}
+.jump:focus-within {
+  outline: 2px solid var(--teal);
+  outline-offset: 2px;
+}
+@media (max-width: 1000px) {
+  .toolbar {
+    flex-wrap: wrap;
+  }
+  .records-title {
+    width: 100%;
+    justify-content: space-between;
+  }
+}
+@media (max-width: 660px) {
+  .status {
+    font-size: 12px;
+    gap: 5px;
+  }
+  .toolbar,
+  footer {
+    padding: 14px;
+  }
+  .filters {
+    gap: 8px;
+  }
+  .search,
+  .select {
+    padding: 0 8px;
+  }
+  .select {
+    padding: 0;
+  }
+  .select select {
+    padding: 0 26px 0 30px;
+  }
+  .select svg {
+    left: 8px;
+  }
+  .select svg:last-child {
+    right: 8px;
+  }
+  .jump span {
+    display: none;
+  }
+  [role='alert'] {
+    position: fixed;
+    bottom: 8px;
+    left: 12px;
+    right: 12px;
+    z-index: 5;
+  }
+}
+@media (max-width: 360px) {
+  .filters .search,
+  .filters .select,
+  .filters .select select {
+    width: 100%;
+  }
+  .section-name {
+    font-size: 16px;
+  }
+  .status svg {
+    display: none;
+  }
+  .metric dt svg {
+    display: none;
+  }
+  h2 {
+    font-size: 16px;
+  }
+}
+@media (max-width: 660px) {
+  .ag-header-cell[col-id='id'],
+  .ag-cell.identifier {
+    padding-left: 12px;
+  }
+  .ag-header-cell[col-id='borrower'] {
+    padding-right: 2px;
+  }
 }

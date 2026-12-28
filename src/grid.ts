@@ -1,5 +1,7 @@
 import {
   CellStyleModule,
+  ColumnApiModule,
+  ScrollApiModule,
   ClientSideRowModelModule,
   ClientSideRowModelApiModule,
   CsvExportModule,
@@ -21,6 +23,8 @@ import { money } from './format.ts';
 if (import.meta.env.DEV) enableDevValidations();
 export const modules = [
   CellStyleModule,
+  ColumnApiModule,
+  ScrollApiModule,
   ClientSideRowModelModule,
   ClientSideRowModelApiModule,
   CsvExportModule,
@@ -149,6 +153,17 @@ export const columns: ColDef<CalculatedRow>[] = [
     flex: 1.35,
   },
 ];
+
+// Keep the primary amount and its total next to the borrower on phones.
+export const phoneColumns: ColDef<CalculatedRow>[] = columns.map((col) => {
+  if (col.field === 'id') return { ...col, minWidth: 76, width: 76, flex: 0 };
+  if (col.field === 'borrower') return { ...col, minWidth: 104 };
+  return col;
+});
+const amountIndex = phoneColumns.findIndex((col) => col.field === 'participationAmount');
+phoneColumns.splice(2, 0, ...phoneColumns.splice(amountIndex, 1));
+
+export const minimumGridWidth = columns.reduce((width, col) => width + (col.minWidth ?? 0), 0);
 
 // Use unformatted numbers and blank nulls so spreadsheets can sum the exported rows.
 export const csvOptions: CsvExportParams = {

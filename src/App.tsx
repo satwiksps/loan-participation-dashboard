@@ -2,6 +2,7 @@ import { useMemo, useRef, useState } from 'react';
 import { type ModelUpdatedEvent } from 'ag-grid-community';
 import { AgGridReact } from 'ag-grid-react';
 import {
+  Columns3,
   Download,
   CheckCheck,
   Pencil,
@@ -12,10 +13,20 @@ import {
   X,
 } from 'lucide-react';
 import { type CalculatedRow, totals } from '../shared/participation.ts';
-import { modules, columns, defaults, theme, csvOptions } from './grid.ts';
+import {
+  modules,
+  columns,
+  phoneColumns,
+  defaults,
+  theme,
+  csvOptions,
+  minimumGridWidth,
+} from './grid.ts';
 import { useParticipations } from './useParticipations.ts';
 import type { EditableField } from '../shared/edit.ts';
 import { Summary } from './Summary.tsx';
+
+const touch = window.matchMedia('(pointer:coarse)').matches;
 
 export function App() {
   const { rows, loading, load, saving, save, error, clearError, pending } = useParticipations();
@@ -24,10 +35,16 @@ export function App() {
   const [lender, setLender] = useState('');
   const [visible, setVisible] = useState<CalculatedRow[]>([]);
   const [filtered, setFiltered] = useState(false);
+  const [compact, setCompact] = useState(false);
+  const [phone, setPhone] = useState(false);
+  const layout = phone ? phoneColumns : columns;
   const grid = useRef<AgGridReact<CalculatedRow>>(null);
 
   const values = useMemo(() => totals(visible), [visible]);
-  const pinned = useMemo(() => [{ id: 'Filtered total', ...values }], [values]);
+  const pinned = useMemo(
+    () => [{ id: compact ? 'Total' : 'Filtered total', ...values }],
+    [compact, values],
+  );
 
   function updateTotals({ api }: ModelUpdatedEvent<CalculatedRow>) {
     const shown: CalculatedRow[] = [];
@@ -101,9 +118,32 @@ export function App() {
         )}
         <section className="records" aria-label="Participation records">
           <div className="toolbar">
-            <h2>
-              Participation records <span>{visible.length}</span>
-            </h2>
+            <div className="records-title">
+              <h2>
+                Participation records <span>{visible.length}</span>
+              </h2>
+              {compact && (
+                <label className="jump" title="Jump to column">
+                  <Columns3 size={17} />
+                  <span>Columns</span>
+                  <ChevronDown size={14} />
+                  <select
+                    aria-label="Jump to column"
+                    value=""
+                    onChange={(e) => grid.current?.api.ensureColumnVisible(e.target.value, 'start')}
+                  >
+                    <option value="" disabled>
+                      Jump to column
+                    </option>
+                    {layout.slice(1).map((col) => (
+                      <option key={col.field} value={col.field}>
+                        {col.headerName}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              )}
+            </div>
             <div className="filters">
               {filtered && (
                 <button className="reset" onClick={resetFilters}>
@@ -148,6 +188,13 @@ export function App() {
             rowData={rows}
             loading={loading}
             context={context}
+            onGridSizeChanged={({ clientWidth, api }) => {
+              const narrow = clientWidth < minimumGridWidth;
+              setCompact(narrow);
+              setPhone(clientWidth < 600);
+              api.setColumnsPinned(['id'], narrow ? 'left' : null);
+            }}
+            singleClickEdit={touch}
             readOnlyEdit
             stopEditingWhenCellsLoseFocus
             onCellEditRequest={({ data, colDef, newValue }) =>
@@ -155,7 +202,7 @@ export function App() {
             }
             tooltipShowDelay={400}
             getRowId={({ data }) => data.id}
-            columnDefs={columns}
+            columnDefs={layout}
             defaultColDef={defaults}
             domLayout="autoHeight"
             headerHeight={60}
@@ -167,7 +214,9 @@ export function App() {
           />
           <footer>
             <Pencil size={14} />
-            Double-click a marked column to edit. Press Enter to save or Esc to cancel.
+            {touch
+              ? 'Tap a cell in a marked column to edit. Tap outside to save.'
+              : 'Double-click a cell in a marked column to edit. Enter saves, Esc cancels.'}
           </footer>
         </section>
       </main>
