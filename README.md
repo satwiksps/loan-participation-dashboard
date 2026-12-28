@@ -1,8 +1,10 @@
 # Loan participation reconciliation
 
-[Open the live dashboard](https://loan-participations-demo-hwdbgbdfabbrhmc2.westus3-01.azurewebsites.net/) · Hosted on Azure App Service Free F1. The first request after inactivity may take a few seconds. Edits are shared, so use sample data only.
+[Open the live dashboard](https://loan-participations-demo-hwdbgbdfabbrhmc2.westus3-01.azurewebsites.net/) · [tinyurl.com/loan-grid-demo](https://tinyurl.com/loan-grid-demo)
 
 Review loan balances, edit ultimate lender allocations and reconcile the filtered totals in one grid. The four sample records start with **$135,000.00** in participation against **$315,000.00** in facilities.
+
+The demo runs on Azure App Service Free F1 and can take a few seconds to wake up. Edits are shared, so use sample data only.
 
 ![Loan participation dashboard showing the four sample records](docs/dashboard.png)
 
@@ -21,9 +23,11 @@ On first launch the server creates `data/participations.json` from [the sample r
 
 ## Try a reconciliation
 
+Start with a fresh local copy for the figures below.
+
 1. Select **Bank North**. Atlas and Cedar total **$100,000.00**.
 2. Double-click Atlas's participation amount, enter `42500.50` and press Enter. The filtered total becomes **$102,500.50** and the Atlas balance becomes **$57,499.50**. Esc cancels an edit.
-3. Clear **Fund Red**. Atlas stays in the grid. Its percentage and ultimate lender amount become dashes. Refresh to check the saved values.
+3. Clear **Fund Red**. Atlas stays in the grid. Its percentage and ultimate lender amount become dashes. The filtered participation stays at **$102,500.50** while the ultimate lender total drops to **$30,000.00**. Refresh to check the saved values.
 4. Try entering `100001` for Atlas. The facility limit is $100,000, so the previous amount and totals stay in place.
 
 Click a header to sort. Search, lender selection and column filters work together. The summary, pinned row and CSV use the matching records. The CSV omits the total row. On touch screens, tap a marked cell to edit and use the column selector to jump across the grid.
