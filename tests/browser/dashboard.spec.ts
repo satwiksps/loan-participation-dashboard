@@ -115,3 +115,45 @@ test('export only matching rows with numeric amounts and literal lender names', 
   expect(csv).toContain('"40000"');
   expect(csv).toContain("'=Example");
 });
+
+test('editing a numeric filter match removes it from the total but keeps the saved row', async ({
+  page,
+}) => {
+  const header = page.getByRole('columnheader', { name: 'Participation amount' });
+  await header.hover();
+  await header.locator('.ag-header-cell-filter-button').click();
+  const filter = page.locator('.ag-filter input').first();
+  await filter.fill('40000');
+  await expect(total(page)).toHaveText('$40,000.00');
+  await filter.press('Escape');
+  await edit(page, 'participationAmount', '40001');
+  await expect(total(page)).toHaveText('$0.00');
+  await expect(page.getByText('All changes saved')).toBeVisible();
+  await page.getByRole('button', { name: 'Clear filters' }).click();
+  await expect(cell(page, 'participationAmount')).toHaveText('$40,001.00');
+  await expect(total(page)).toHaveText('$135,001.00');
+});
+
+test('a failed load offers refresh without showing a false zero balance', async ({ page }) => {
+  await page.route('**/api/participations', (route) => route.abort(), { times: 1 });
+  await page.reload();
+  await expect(page.getByRole('alert')).toContainText('Refresh');
+  await expect(page.locator('.summary')).not.toBeVisible();
+  await page.getByRole('button', { name: 'Refresh' }).click();
+  await expect(total(page)).toHaveText('$135,000.00');
+  await expect(page.getByRole('alert')).not.toBeVisible();
+});
+
+test('escape cancels an edit and a network failure restores the saved total', async ({ page }) => {
+  const amount = cell(page, 'participationAmount');
+  await amount.dblclick();
+  const input = amount.locator('input');
+  await input.fill('90000');
+  await input.press('Escape');
+  await expect(amount).toHaveText('$40,000.00');
+  await page.route('**/api/participations/P-101', (route) => route.abort());
+  await edit(page, 'participationAmount', '55000');
+  await expect(page.getByRole('alert')).toContainText('could not be confirmed');
+  await expect(amount).toHaveText('$40,000.00');
+  await expect(total(page)).toHaveText('$135,000.00');
+});

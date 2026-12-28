@@ -16,7 +16,7 @@ function parseInput(field: EditableField, input: unknown) {
 }
 
 export function useParticipations() {
-  const [rows, setRows] = useState<CalculatedRow[]>([]);
+  const [rows, setRows] = useState<CalculatedRow[] | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const pending = useRef(new Set<string>());
@@ -29,7 +29,9 @@ export function useParticipations() {
     try {
       const response = await fetch('/api/participations', { signal });
       if (!response.ok) throw new Error();
-      setRows(await response.json());
+      const records = await response.json();
+      if (!Array.isArray(records)) throw new Error();
+      setRows(records);
     } catch {
       if (!signal?.aborted) setError('Could not load participations. Refresh to try again.');
     } finally {
@@ -44,7 +46,9 @@ export function useParticipations() {
   }, []);
 
   function replace(updated: CalculatedRow) {
-    setRows((previous) => previous.map((row) => (row.id === updated.id ? updated : row)));
+    setRows(
+      (previous) => previous && previous.map((row) => (row.id === updated.id ? updated : row)),
+    );
   }
 
   async function save(row: CalculatedRow, field: EditableField, input: unknown) {
@@ -61,11 +65,13 @@ export function useParticipations() {
       replace(calculate(updated));
       const response = await fetch('/api/participations/' + encodeURIComponent(row.id), {
         method: 'PATCH',
+        signal: AbortSignal.timeout(15000),
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(patch),
       });
       const result = await response.json();
       if (!response.ok) throw new InvalidEdit(result.error || 'Save rejected.');
+      if (result?.id !== row.id) throw new Error();
       replace(result);
     } catch (error) {
       if (pending.current.has(row.id)) replace(row);
