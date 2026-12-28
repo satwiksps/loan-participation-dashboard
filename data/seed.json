@@ -1,0 +1,38 @@
+[
+  {
+    "id": "P-101",
+    "borrower": "Atlas Ltd",
+    "lender": "Bank North",
+    "ultimateLender": "Fund Red",
+    "facilityLimit": 100000,
+    "participationAmount": 40000,
+    "allocationPercentage": 25
+  },
+  {
+    "id": "P-102",
+    "borrower": "Beacon Co",
+    "lender": "Bank East",
+    "ultimateLender": null,
+    "facilityLimit": 75000,
+    "participationAmount": 25000,
+    "allocationPercentage": null
+  },
+  {
+    "id": "P-103",
+    "borrower": "Cedar Inc",
+    "lender": "Bank North",
+    "ultimateLender": "Fund Blue",
+    "facilityLimit": 90000,
+    "participationAmount": 60000,
+    "allocationPercentage": 50
+  },
+  {
+    "id": "P-104",
+    "borrower": "Delta LLP",
+    "lender": "Bank West",
+    "ultimateLender": null,
+    "facilityLimit": 50000,
+    "participationAmount": 10000,
+    "allocationPercentage": null
+  }
+]
