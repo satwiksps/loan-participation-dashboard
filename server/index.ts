@@ -4,7 +4,13 @@ import express from 'express';
 import { createApp } from './api.ts';
 import { openStore } from './store.ts';
 
-const file = resolve(process.env.DATA_FILE || 'data/participations.json');
+// Keep the working file outside the deployment directory on Linux App Service.
+const onAzure = Boolean(process.env.WEBSITE_SITE_NAME);
+const host = onAzure ? '0.0.0.0' : '127.0.0.1';
+const file = resolve(
+  process.env.DATA_FILE ||
+    (onAzure ? '/home/data/participations.json' : 'data/participations.json'),
+);
 const app = createApp(await openStore(file));
 const server = createServer(app);
 
@@ -19,4 +25,4 @@ if (process.argv.includes('--dev')) {
 }
 
 const port = Number(process.env.PORT || 3000);
-server.listen(port, '127.0.0.1', () => console.log('Dashboard at http://127.0.0.1:' + port));
+server.listen(port, host, () => console.log('Dashboard listening on ' + host + ':' + port));
