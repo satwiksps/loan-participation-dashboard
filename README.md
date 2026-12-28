@@ -1,5 +1,7 @@
 # Loan participation reconciliation
 
+[Open the live dashboard](https://loan-participations-demo-hwdbgbdfabbrhmc2.westus3-01.azurewebsites.net/) · Hosted on Azure App Service Free F1. The first request after inactivity may take a few seconds. Edits are shared, so use sample data only.
+
 Review loan balances, edit ultimate lender allocations and reconcile the filtered totals in one grid. The four sample records start with **$135,000.00** in participation against **$315,000.00** in facilities.
 
 ![Loan participation dashboard showing the four sample records](docs/dashboard.png)
@@ -56,7 +58,7 @@ Invalid edits return HTTP 400 with an `error` message. Unknown IDs return 404. A
 
 [The store](server/store.ts) serializes updates, flushes a temporary file beside the working file and renames it into place before publishing the new snapshot. Only source fields are stored. Each write replaces the whole file, which suits this small dataset.
 
-Run one server per file. Concurrent edits to the same field follow save order. Other browser tabs can refresh to pick up changes. The app listens on loopback and has no authentication. A shared deployment would need access control, one writer and persistent writable storage.
+Run one server per file. Concurrent edits to the same field follow save order. Other browser tabs can refresh to pick up changes. Local runs listen on loopback. On Azure App Service for Linux, the server listens on the assigned port and stores edits in `/home/data/participations.json`, outside the deployment folder. The public demo has no login.
 
 ## Checks
 
