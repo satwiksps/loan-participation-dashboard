@@ -3,7 +3,6 @@ import type { Participation } from './participation.ts';
 
 const editable = ['participationAmount', 'ultimateLender', 'allocationPercentage'] as const;
 export type EditableField = (typeof editable)[number];
-export type Edit = Partial<Pick<Participation, EditableField>>;
 
 export class InvalidEdit extends Error {}
 
