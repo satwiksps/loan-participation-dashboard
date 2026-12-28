@@ -1,0 +1,102 @@
+import { themeQuartz, type ColDef } from 'ag-grid-community';
+import type { CalculatedRow } from '../shared/participation.ts';
+import { money } from './format.ts';
+
+export const theme = themeQuartz.withParams({
+  fontFamily: 'Inter, sans-serif',
+  fontSize: 14,
+  rowHeight: 58,
+  headerFontSize: 13,
+  headerFontWeight: 550,
+  accentColor: '#087968',
+  foregroundColor: '#263645',
+  headerTextColor: '#4f606d',
+  backgroundColor: '#fff',
+  headerBackgroundColor: '#f6f8f9',
+  borderColor: '#e3e9eb',
+  rowHoverColor: '#f6fbfa',
+  wrapperBorder: false,
+  wrapperBorderRadius: 0,
+  pinnedRowBackgroundColor: '#eaf6f2',
+  pinnedRowTextColor: '#065c50',
+  pinnedRowFontWeight: 650,
+  pinnedRowBorder: { color: '#c6e6de' },
+  headerColumnResizeHandleColor: 'transparent',
+  cellHorizontalPadding: 12,
+});
+
+export const defaults: ColDef<CalculatedRow> = {
+  sortable: true,
+  filter: 'agTextColumnFilter',
+  resizable: true,
+  suppressMovable: true,
+  cellDataType: false,
+  flex: 1,
+  wrapHeaderText: true,
+};
+
+const monetary: ColDef<CalculatedRow> = {
+  type: 'numericColumn',
+  filter: 'agNumberColumnFilter',
+  valueFormatter: ({ value, node }) =>
+    value == null ? (node?.rowPinned ? '' : '—') : money(value),
+};
+
+export const columns: ColDef<CalculatedRow>[] = [
+  {
+    field: 'id',
+    headerName: 'ID',
+    minWidth: 90,
+    flex: 0.72,
+    cellClass: 'identifier',
+    colSpan: ({ node }) => (node?.rowPinned ? 2 : 1),
+  },
+  { field: 'borrower', headerName: 'Borrower', minWidth: 120, flex: 1.15, cellClass: 'borrower' },
+  {
+    field: 'lender',
+    suppressHeaderFilterButton: true,
+    headerName: 'Lender',
+    minWidth: 120,
+    flex: 1.08,
+  },
+  { field: 'facilityLimit', headerName: 'Facility limit', ...monetary, minWidth: 130, flex: 1.17 },
+  {
+    field: 'participationAmount',
+    headerName: 'Participation amount',
+    ...monetary,
+    minWidth: 146,
+    flex: 1.3,
+    cellClass: ['participation', 'ag-right-aligned-cell'],
+  },
+  {
+    field: 'remainingBalance',
+    headerName: 'Remaining balance',
+    ...monetary,
+    minWidth: 132,
+    flex: 1.18,
+  },
+  {
+    field: 'ultimateLender',
+    headerName: 'Ultimate lender',
+    minWidth: 136,
+    flex: 1.2,
+    valueFormatter: ({ value, node }) => value ?? (node?.rowPinned ? '' : '—'),
+  },
+  {
+    field: 'allocationPercentage',
+    headerName: 'Allocation %',
+    type: 'numericColumn',
+    minWidth: 115,
+    flex: 1.02,
+    filter: 'agNumberColumnFilter',
+    valueFormatter: ({ value, node }) =>
+      value == null ? (node?.rowPinned ? '' : '—') : value + '%',
+  },
+  {
+    field: 'ultimateLenderAmount',
+    headerName: 'Ultimate lender amount',
+    ...monetary,
+    minWidth: 154,
+    flex: 1.35,
+  },
+];
