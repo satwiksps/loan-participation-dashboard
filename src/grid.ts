@@ -1,4 +1,4 @@
-import { themeQuartz, type ColDef } from 'ag-grid-community';
+import { themeQuartz, type CsvExportParams, type ColDef } from 'ag-grid-community';
 import type { CalculatedRow } from '../shared/participation.ts';
 import { EditableHeader } from './EditableHeader.tsx';
 import { money } from './format.ts';
@@ -118,3 +118,13 @@ export const columns: ColDef<CalculatedRow>[] = [
     flex: 1.35,
   },
 ];
+
+// Use unformatted numbers and blank nulls so spreadsheets can sum the exported rows.
+export const csvOptions: CsvExportParams = {
+  fileName: 'participations.csv',
+  skipPinnedBottom: true,
+  processCellCallback: ({ value }) => {
+    const text = String(value ?? '');
+    return /^\s*[=+@-]/.test(text) ? "'" + text : text;
+  },
+};

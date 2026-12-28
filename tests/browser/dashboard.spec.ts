@@ -96,3 +96,22 @@ test('clear immediately, then restore dependent values on server rejection', asy
   await expect(page.locator('.metric.ultimateLenderAmount dd')).toHaveText('$40,000.00');
   await expect(total(page)).toHaveText('$130,000.00');
 });
+
+test('export only matching rows with numeric amounts and literal lender names', async ({
+  page,
+}) => {
+  await edit(page, 'ultimateLender', '=Example');
+  await expect(page.getByText('All changes saved')).toBeVisible();
+  await page.getByLabel('Search records').fill('Atlas');
+  await expect(total(page)).toHaveText('$40,000.00');
+  const download = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'Export CSV' }).click();
+  const file = await download;
+  const stream = await file.createReadStream();
+  let csv = '';
+  for await (const chunk of stream) csv += chunk;
+  expect(csv.trim().split(/\r?\n/)).toHaveLength(2);
+  expect(csv).toContain('"P-101"');
+  expect(csv).toContain('"40000"');
+  expect(csv).toContain("'=Example");
+});

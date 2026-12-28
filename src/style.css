@@ -436,3 +436,11 @@ footer svg,
 .ag-header-cell .editable-title {
   gap: 4px;
 }
+button.primary {
+  color: white;
+  background: var(--teal);
+  border-color: var(--teal);
+}
+button.primary:hover:not(:disabled) {
+  background: #035449;
+}

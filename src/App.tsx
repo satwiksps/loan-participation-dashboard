@@ -1,9 +1,18 @@
 import { useMemo, useRef, useState } from 'react';
 import { AllCommunityModule, type ModelUpdatedEvent } from 'ag-grid-community';
 import { AgGridReact } from 'ag-grid-react';
-import { CheckCheck, Pencil, ChevronDown, ListFilter, RefreshCw, Search, X } from 'lucide-react';
+import {
+  Download,
+  CheckCheck,
+  Pencil,
+  ChevronDown,
+  ListFilter,
+  RefreshCw,
+  Search,
+  X,
+} from 'lucide-react';
 import { type CalculatedRow, totals } from '../shared/participation.ts';
-import { columns, defaults, theme } from './grid.ts';
+import { columns, defaults, theme, csvOptions } from './grid.ts';
 import { useParticipations } from './useParticipations.ts';
 import type { EditableField } from '../shared/edit.ts';
 import { Summary } from './Summary.tsx';
@@ -72,6 +81,14 @@ export function App() {
             <button onClick={() => load()} disabled={loading || saving}>
               <RefreshCw size={16} />
               Refresh
+            </button>
+            <button
+              className="primary"
+              disabled={loading || saving || !visible.length}
+              onClick={() => grid.current?.api.exportDataAsCsv(csvOptions)}
+            >
+              <Download size={16} />
+              Export CSV
             </button>
           </div>
         </section>
