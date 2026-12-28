@@ -1,5 +1,5 @@
 import { useMemo, useRef, useState } from 'react';
-import { AllCommunityModule, type ModelUpdatedEvent } from 'ag-grid-community';
+import { type ModelUpdatedEvent } from 'ag-grid-community';
 import { AgGridReact } from 'ag-grid-react';
 import {
   Download,
@@ -12,12 +12,10 @@ import {
   X,
 } from 'lucide-react';
 import { type CalculatedRow, totals } from '../shared/participation.ts';
-import { columns, defaults, theme, csvOptions } from './grid.ts';
+import { modules, columns, defaults, theme, csvOptions } from './grid.ts';
 import { useParticipations } from './useParticipations.ts';
 import type { EditableField } from '../shared/edit.ts';
 import { Summary } from './Summary.tsx';
-
-const modules = [AllCommunityModule];
 
 export function App() {
   const { rows, loading, load, saving, save, error, clearError, pending } = useParticipations();

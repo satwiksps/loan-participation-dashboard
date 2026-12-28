@@ -1,7 +1,36 @@
-import { themeQuartz, type CsvExportParams, type ColDef } from 'ag-grid-community';
+import {
+  CellStyleModule,
+  ClientSideRowModelModule,
+  ClientSideRowModelApiModule,
+  CsvExportModule,
+  NumberFilterModule,
+  PinnedRowModule,
+  QuickFilterModule,
+  TextEditorModule,
+  TextFilterModule,
+  TooltipModule,
+  enableDevValidations,
+  themeQuartz,
+  type CsvExportParams,
+  type ColDef,
+} from 'ag-grid-community';
 import type { CalculatedRow } from '../shared/participation.ts';
 import { EditableHeader } from './EditableHeader.tsx';
 import { money } from './format.ts';
+
+if (import.meta.env.DEV) enableDevValidations();
+export const modules = [
+  CellStyleModule,
+  ClientSideRowModelModule,
+  ClientSideRowModelApiModule,
+  CsvExportModule,
+  NumberFilterModule,
+  PinnedRowModule,
+  QuickFilterModule,
+  TextEditorModule,
+  TextFilterModule,
+  TooltipModule,
+];
 
 export const theme = themeQuartz.withParams({
   fontFamily: 'Inter, sans-serif',
@@ -92,7 +121,7 @@ export const columns: ColDef<CalculatedRow>[] = [
   {
     field: 'ultimateLender',
     ...editable,
-    tooltipField: 'ultimateLender',
+    tooltip: ({ value }) => value,
     headerName: 'Ultimate lender',
     minWidth: 136,
     flex: 1.2,
@@ -103,6 +132,8 @@ export const columns: ColDef<CalculatedRow>[] = [
     ...editable,
     headerName: 'Alloc. %',
     headerTooltip: 'Allocation percentage',
+    tooltip: ({ node, data }) =>
+      !node?.rowPinned && !data?.ultimateLender ? 'Enter an ultimate lender first.' : null,
     type: 'numericColumn',
     minWidth: 119,
     flex: 1.02,
