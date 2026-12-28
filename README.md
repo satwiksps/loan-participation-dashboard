@@ -2,6 +2,8 @@
 
 Review loan balances, edit ultimate lender allocations and reconcile the filtered totals in one grid. The four sample records start with **$135,000.00** in participation against **$315,000.00** in facilities.
 
+![Loan participation dashboard showing the four sample records](docs/dashboard.png)
+
 ## Run locally
 
 Use Node.js 24 or newer and npm. From the repository root, run

@@ -82,32 +82,16 @@ svg {
   stroke-width: 1.8;
 }
 
-header {
-  background: white;
-  border-bottom: 1px solid var(--line);
-}
 .container {
   width: min(91.5%, 1480px);
   margin: auto;
 }
-.topbar,
 .page-heading,
 .toolbar {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-}
-.topbar {
-  height: 72px;
-}
-.section-name {
-  display: flex;
-  align-items: center;
-  gap: 11px;
-  font-size: 21px;
-  font-weight: 710;
-  letter-spacing: -0.8px;
 }
 .page-heading {
   margin: 38px 0 26px;
@@ -320,6 +304,9 @@ footer,
   align-items: center;
   gap: 8px;
 }
+.status {
+  margin-right: 8px;
+}
 .status,
 footer {
   font-size: 13px;
@@ -446,17 +433,19 @@ footer svg,
   }
 }
 
+@media (max-width: 800px) {
+  .page-heading {
+    align-items: start;
+    flex-direction: column;
+  }
+}
+
 @media (max-width: 660px) {
   .container {
     width: calc(100% - 32px);
   }
-  .topbar {
-    height: 62px;
-  }
   .page-heading {
     margin: 24px 0 20px;
-    align-items: start;
-    flex-direction: column;
   }
   .summary {
     gap: 9px;
@@ -479,11 +468,12 @@ footer svg,
   .metric dt svg {
     width: 15px;
   }
-  .section-name {
-    font-size: 18px;
-    gap: 8px;
+  .actions {
+    flex-wrap: wrap;
   }
   .status {
+    order: 1;
+    flex-basis: 100%;
     font-size: 12px;
     gap: 5px;
   }
@@ -544,9 +534,6 @@ footer svg,
   .filters .select,
   .filters .select select {
     width: 100%;
-  }
-  .section-name {
-    font-size: 16px;
   }
   .status svg {
     display: none;
