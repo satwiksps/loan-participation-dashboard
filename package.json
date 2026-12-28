@@ -7,7 +7,10 @@
   },
   "scripts": {
     "typecheck": "tsc --noEmit",
-    "test": "node --test \"tests/*.test.ts\""
+    "test": "node --test \"tests/*.test.ts\"",
+    "dev": "node server/index.ts --dev",
+    "build": "npm run typecheck && vite build",
+    "start": "node server/index.ts"
   },
   "dependencies": {
     "@fontsource-variable/inter": "^6.0.1",
