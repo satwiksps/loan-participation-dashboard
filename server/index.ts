@@ -11,7 +11,7 @@ const server = createServer(app);
 if (process.argv.includes('--dev')) {
   const { createServer: createViteServer } = await import('vite');
   const vite = await createViteServer({
-    server: { middlewareMode: true, hmr: { server } },
+    server: { middlewareMode: true, ws: { server } },
   });
   app.use(vite.middlewares);
 } else {
