@@ -544,3 +544,16 @@ button.primary:hover:not(:disabled) {
     padding-right: 2px;
   }
 }
+@media (max-width: 375px) {
+  .ag-header-cell,
+  .ag-cell:not(.ag-cell-inline-editing) {
+    padding-inline: 6px;
+  }
+  .ag-cell.identifier,
+  .ag-header-cell[col-id='id'] {
+    padding-left: 8px;
+  }
+  .ag-cell {
+    font-size: 13px;
+  }
+}

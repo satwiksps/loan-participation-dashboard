@@ -1,5 +1,5 @@
 import { useMemo, useRef, useState } from 'react';
-import { type ModelUpdatedEvent } from 'ag-grid-community';
+import type { ModelUpdatedEvent } from 'ag-grid-community';
 import { AgGridReact } from 'ag-grid-react';
 import {
   Columns3,
@@ -13,15 +13,7 @@ import {
   X,
 } from 'lucide-react';
 import { type CalculatedRow, totals } from '../shared/participation.ts';
-import {
-  modules,
-  columns,
-  phoneColumns,
-  defaults,
-  theme,
-  csvOptions,
-  minimumGridWidth,
-} from './grid.ts';
+import { modules, gridLayout, defaults, theme, csvOptions } from './grid.ts';
 import { useParticipations } from './useParticipations.ts';
 import type { EditableField } from '../shared/edit.ts';
 import { Summary } from './Summary.tsx';
@@ -35,9 +27,8 @@ export function App() {
   const [lender, setLender] = useState('');
   const [visible, setVisible] = useState<CalculatedRow[]>([]);
   const [filtered, setFiltered] = useState(false);
-  const [compact, setCompact] = useState(false);
-  const [phone, setPhone] = useState(false);
-  const layout = phone ? phoneColumns : columns;
+  const [gridWidth, setGridWidth] = useState(Infinity);
+  const { compact, layout } = useMemo(() => gridLayout(gridWidth), [gridWidth]);
   const grid = useRef<AgGridReact<CalculatedRow>>(null);
 
   const values = useMemo(() => totals(visible), [visible]);
@@ -193,12 +184,7 @@ export function App() {
               rowData={rows}
               loading={loading}
               context={context}
-              onGridSizeChanged={({ clientWidth, api }) => {
-                const narrow = clientWidth < minimumGridWidth;
-                setCompact(narrow);
-                setPhone(clientWidth < 600);
-                api.setColumnsPinned(['id'], narrow ? 'left' : null);
-              }}
+              onGridSizeChanged={({ clientWidth }) => setGridWidth(clientWidth)}
               singleClickEdit={touch}
               readOnlyEdit
               stopEditingWhenCellsLoseFocus
