@@ -1,6 +1,8 @@
 # Loan participation reconciliation
 
-[Open the live dashboard](https://loan-participations-demo-hwdbgbdfabbrhmc2.westus3-01.azurewebsites.net/) · [tinyurl.com/loan-grid-demo](https://tinyurl.com/loan-grid-demo)
+<p align="center">
+  <a href="https://loan-participations-demo-hwdbgbdfabbrhmc2.westus3-01.azurewebsites.net/"><img src="docs/live.gif" width="12" height="12" alt=""> <strong>Open the live dashboard</strong></a>
+</p>
 
 Review loan balances, edit ultimate lender allocations and reconcile the filtered totals in one grid. The four sample records start with **$135,000.00** in participation against **$315,000.00** in facilities.
 
